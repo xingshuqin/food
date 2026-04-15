@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>美食转盘 - 今天吃什么</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        :root {
+            --primary: #FF6B8B;
+            --primary-light: #FF9EB5;
+            --secondary: #6B8BFF;
+            --accent: #FF9F43;
+            --success: #1DD1A1;
+            --warning: #FF9F43;
+            --danger: #FF6B6B;
+            --light: #F8F9FA;
+            --dark: #2D3436;
+            --gray: #636E72;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.15);
+            --radius: 20px;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+            border-radius: var(--radius);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        /* 标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header h1 i {
+            font-size: 2.5rem;
+        }
+
+        .tagline {
+            color: var(--gray);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* 输入区域 */
+        .input-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .food-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid #E9ECEF;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--dark);
+            transition: var(--transition);
+            background: var(--light);
+        }
+
+        .food-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.1);
+            background: white;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+        }
+
+        /* 菜品列表 */
+        .food-list-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .clear-all-btn {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger);
+            border: 2px solid rgba(255, 107, 107, 0.2);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .clear-all-btn:hover {
+            background: var(--danger);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .food-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .food-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .food-item:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .delete-food-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .delete-food-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: rotate(90deg);
+        }
+
+        /* 精美转盘区域 */
+        .roulette-section {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 30px;
+        }
+
+        .roulette-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .roulette-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 12px solid var(--primary);
+            transition: transform 3.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 
+                0 0 0 4px white,
+                0 0 0 8px rgba(255, 107, 139, 0.1),
+                0 20px 40px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .roulette-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            padding-top: 30px;
+            padding-left: 30px;
+        }
+
+        .roulette-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 8px var(--primary), 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .spin-btn {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.4);
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 30px rgba(255, 107, 139, 0.6);
+        }
+
+        .spin-btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spin-btn i {
+            font-size: 1.5rem;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid var(--primary);
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.2));
+            z-index: 3;
+        }
+
+        .pointer::after {
+            content: '';
+            position: absolute;
+            top: -35px;
+            left: -5px;
+            width: 10px;
+            height: 10px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* 结果区域 */
+        .result-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-content {
+            background: linear-gradient(135deg, #FFEAA7, #FAB1A0);
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-content.winner {
+            animation: winnerAnimation 2s ease;
+            background: linear-gradient(135deg, #FFEAA7, #FAB1A0, #FFEAA7);
+            background-size: 200% 200%;
+            animation: gradientFlow 2s ease infinite;
+        }
+
+        @keyframes winnerAnimation {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 历史记录 */
+        .history-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .history-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .history-list::-webkit-scrollbar-track {
+            background: #F1F3F5;
+            border-radius: 3px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #F1F3F5;
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 107, 139, 0.05);
+            padding-left: 10px;
+            border-radius: 8px;
+        }
+
+        .history-index {
+            width: 40px;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .history-food {
+            flex: 1;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .history-time {
+            color: var(--gray);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* 控制按钮 */
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .control-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #6B8BFF, #8E9BFF);
+            color: white;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #1DD1A1, #00D2D3);
+            color: white;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #E9ECEF;
+            margin-bottom: 15px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 20px;
+            }
+            
+            .roulette-section {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-wrapper {
+                flex-direction: column;
+            }
+            
+            .add-btn {
+                justify-content: center;
+                padding: 16px;
+            }
+            
+            .control-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 旋转动画 */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spinning {
+            animation: spin 0.6s linear infinite;
+        }
+
+        /* 通知消息 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-hover);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 5px solid var(--success);
+        }
+
+        .notification.error {
+            border-left: 5px solid var(--danger);
+        }
+
+        .notification i {
+            font-size: 1.2rem;
+        }
+
+        .notification.success i {
+            color: var(--success);
+        }
+
+        .notification.error i {
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <!-- 通知消息 -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">操作成功</span>
+    </div>
+
+    <!-- 主应用 -->
+    <div class="app-container">
+        <!-- 标题 -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-utensils"></i>
+                今天吃什么
+                <i class="fas fa-pizza-slice"></i>
+            </h1>
+            <p class="tagline">输入菜品，删除不需要的，让转盘决定你的美食！</p>
+        </div>
+
+        <!-- 输入区域 -->
+        <section class="input-section">
+            <div class="input-wrapper">
+                <input type="text" class="food-input" id="foodInput" placeholder="输入想吃的饭菜，如：麻辣香锅" autocomplete="off">
+                <button class="add-btn" id="addFoodBtn">
+                    <i class="fas fa-plus"></i>
+                    添加菜品
+                </button>
+            </div>
+        </section>
+
+        <!-- 菜品列表 -->
+        <section class="food-list-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-list"></i>
+                    菜品清单
+                </div>
+                <button class="clear-all-btn" id="clearAllBtn">
+                    <i class="fas fa-trash-alt"></i>
+                    清空全部
+                </button>
+            </div>
+            <div class="food-list" id="foodList">
+                <!-- 菜品会动态添加到这里 -->
+            </div>
+        </section>
+
+        <!-- 精美转盘 -->
+        <section class="roulette-section">
+            <div class="roulette-container">
+                <div class="roulette-wheel" id="rouletteWheel"></div>
+                <div class="roulette-center">
+                    <button class="spin-btn" id="spinBtn">
+                        <i class="fas fa-play"></i>
+                        <span>开始</span>
+                    </button>
+                </div>
+                <!-- <div class="pointer"></div> -->
+            </div>
+        </section>
+
+        <!-- 结果区域 -->
+        <section class="result-section">
+            <div class="result-label">✨ 随机选餐结果 ✨</div>
+            <div class="result-content" id="result">
+                等待转盘转动...
+            </div>
+        </section>
+
+        <!-- 历史记录 -->
+        <section class="history-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-history"></i>
+                    历史记录
+                </div>
+                <button class="clear-all-btn" id="clearHistoryBtn">
+                    <i class="fas fa-broom"></i>
+                    清空记录
+                </button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录会动态添加 -->
+            </div>
+        </section>
+
+        <!-- 控制按钮 -->
+        <div class="control-buttons">
+            <button class="control-btn reset-btn" id="resetBtn">
+                <i class="fas fa-redo"></i>
+                重置菜品
+            </button>
+            <button class="control-btn export-btn" id="exportBtn">
+                <i class="fas fa-share-alt"></i>
+                分享菜单
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 默认菜品和颜色
+        const defaultFoods = ["红烧肉", "黄焖鸡", "麻辣烫", "炸鸡", "寿司", "披萨", "火锅", "盖浇饭"];
+        const colorPalettes = [
+            ['#FF6B8B', '#FF9EB5'], // 粉色系
+            ['#6B8BFF', '#8E9BFF'], // 蓝色系
+            ['#1DD1A1', '#00D2D3'], // 绿色系
+            ['#FF9F43', '#FFB142'], // 橙色系
+            ['#A29BFE', '#6C5CE7'], // 紫色系
+            ['#FF6B6B', '#FF8E8E'], // 红色系
+            ['#00CEC9', '#81ECEC'], // 青色系
+            ['#FDCB6E', '#FFEAA7']  // 黄色系
+        ];
+
+        // 从localStorage加载数据
+        let foods = JSON.parse(localStorage.getItem('foodRoulette_foods')) || [...defaultFoods];
+        let history = JSON.parse(localStorage.getItem('foodRoulette_history')) || [];
+        let spinCount = 0;
+        let isSpinning = false;
+
+        // DOM元素
+        const foodInput = document.getElementById('foodInput');
+        const addFoodBtn = document.getElementById('addFoodBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const spinBtn = document.getElementById('spinBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const rouletteWheel = document.getElementById('rouletteWheel');
+        const resultDiv = document.getElementById('result');
+        const foodListDiv = document.getElementById('foodList');
+        const historyListDiv = document.getElementById('historyList');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+
+        // 初始化
+        function init() {
+            renderFoodList();
+            renderHistory();
+            createRoulette();
+            updateUI();
+            
+            // 初始提示
+            showNotification('欢迎使用美食转盘！添加菜品开始随机选餐吧～', 'success');
+        }
+
+        // 渲染菜品列表
+        function renderFoodList() {
+            foodListDiv.innerHTML = '';
+            
+            if (foods.length === 0) {
+                foodListDiv.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-utensil-spoon"></i>
+                        <p>暂无菜品，请先添加您想吃的</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            foods.forEach((food, index) => {
+                const foodItem = document.createElement('div');
+                foodItem.className = 'food-item';
+                const colorIndex = index % colorPalettes.length;
+                foodItem.style.background = `linear-gradient(135deg, ${colorPalettes[colorIndex][0]}, ${colorPalettes[colorIndex][1]})`;
+                foodItem.innerHTML = `
+                    <span>${food}</span>
+                    <button class="delete-food-btn" data-index="${index}" title="删除">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                foodListDiv.appendChild(foodItem);
+            });
+            
+            // 为删除按钮添加事件
+            document.querySelectorAll('.delete-food-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    removeFood(index);
+                });
+            });
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            historyListDiv.innerHTML = '';
+            
+            if (history.length === 0) {
+                historyListDiv.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <p>暂无历史记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            history.slice(0, 8).forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div class="history-index">#${index + 1}</div>
+                    <div class="history-food">${item.food}</div>
+                    <div class="history-time">${item.time}</div>
+                `;
+                historyListDiv.appendChild(historyItem);
+            });
+        }
+
+        // 创建精美转盘
+        function createRoulette() {
+            rouletteWheel.innerHTML = '';
+            
+            if (foods.length < 2) {
+                rouletteWheel.innerHTML = `
+                    <div style="
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        height: 100%;
+                        color: white;
+                        font-weight: 600;
+                        text-align: center;
+                        padding: 20px;
+                    ">
+                        请至少添加<br>2个菜品
+                    </div>
+                `;
+                spinBtn.disabled = true;
+                return;
+            }
+            
+            spinBtn.disabled = false;
+            const angle = 360 / foods.length;
+            
+            foods.forEach((food, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'roulette-segment';
+                
+                // 设置渐变背景
+                const colorIndex = index % colorPalettes.length;
+                segment.style.background = `linear-gradient(135deg, ${colorPalettes[colorIndex][0]}, ${colorPalettes[colorIndex][1]})`;
+                
+                // 创建扇形内的文本容器
+                const textContainer = document.createElement('div');
+                // textContainer.textContent = food;
+                textContainer.style.transform = `skew(${90 - angle}deg) rotate(${angle/2}deg)`;
+                textContainer.style.position = 'absolute';
+                textContainer.style.width = '100%';
+                textContainer.style.height = '100%';
+                textContainer.style.display = 'flex';
+                textContainer.style.alignItems = 'center';
+                textContainer.style.paddingLeft = '40px';
+                textContainer.style.paddingTop = '20px';
+                
+                segment.appendChild(textContainer);
+                segment.style.transform = `rotate(${index * angle}deg)`;
+                rouletteWheel.appendChild(segment);
+            });
+        }
+
+        // 添加菜品
+        function addFood() {
+            const foodName = foodInput.value.trim();
+            
+            if (!foodName) {
+                showNotification('请输入菜品名称', 'error');
+                return;
+            }
+            
+            if (foodName.length > 8) {
+                showNotification('菜品名称太长了（最多8个字）', 'error');
+                return;
+            }
+            
+            if (foods.includes(foodName)) {
+                showNotification('菜品已存在', 'error');
+                return;
+            }
+            
+            foods.push(foodName);
+            saveToLocalStorage();
+            renderFoodList();
+            createRoulette();
+            foodInput.value = '';
+            foodInput.focus();
+            showNotification(`添加成功：${foodName}`, 'success');
+            
+            updateUI();
+        }
+
+        // 删除菜品
+        function removeFood(index) {
+            if (confirm(`确定要删除"${foods[index]}"吗？`)) {
+                const removedFood = foods.splice(index, 1)[0];
+                saveToLocalStorage();
+                renderFoodList();
+                createRoulette();
+                showNotification(`已删除：${removedFood}`, 'success');
+                updateUI();
+            }
+        }
+
+        // 清空所有菜品
+        function clearAllFoods() {
+            if (foods.length === 0) {
+                showNotification('菜品列表已经是空的', 'info');
+                return;
+            }
+            
+            if (confirm('确定要清空所有菜品吗？')) {
+                foods = [];
+                saveToLocalStorage();
+                renderFoodList();
+                createRoulette();
+                showNotification('已清空所有菜品', 'success');
+                updateUI();
+            }
+        }
+
+        // 重置为默认菜品
+        function resetToDefault() {
+            if (confirm('确定要重置为默认菜品吗？这会覆盖当前列表')) {
+                foods = [...defaultFoods];
+                saveToLocalStorage();
+                renderFoodList();
+                createRoulette();
+                showNotification('已重置为默认菜品', 'success');
+                updateUI();
+            }
+        }
+
+        // 旋转转盘
+        function spinRoulette() {
+            if (isSpinning || foods.length < 2) return;
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.innerHTML = '<i class="fas fa-spinner spinning"></i><span>旋转中</span>';
+            resultDiv.textContent = '转盘旋转中...';
+            resultDiv.classList.remove('winner');
+            
+            // 随机选择结果
+            const selectedIndex = Math.floor(Math.random() * foods.length);
+            const selectedFood = foods[selectedIndex];
+            
+            // 计算旋转角度
+            const minSpin = 1800; // 至少5圈
+            const extraSpin = Math.floor(Math.random() * 720) + 720; // 额外2-4圈
+            const angle = 360 / foods.length;
+            const targetStop = 360 - (selectedIndex * angle + angle / 2);
+            const totalSpin = minSpin + extraSpin + targetStop;
+            
+            // 应用旋转
+            rouletteWheel.style.transform = `rotate(${totalSpin}deg)`;
+            
+            // 添加历史记录
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            history.unshift({ 
+                food: selectedFood, 
+                time: timeStr 
+            });
+            if (history.length > 8) history = history.slice(0, 8);
+            saveToLocalStorage('history');
+            renderHistory();
+            
+            // 3.5秒后显示结果
+            setTimeout(() => {
+                resultDiv.innerHTML = `
+                    <div style="font-size: 1.2rem; margin-bottom: 8px;">第${++spinCount}次随机选餐</div>
+                    <div style="font-size: 2rem; font-weight: 900;">
+                        🍽️ ${selectedFood} 🍽️
+                    </div>
+                `;
+                resultDiv.classList.add('winner');
+                
+                isSpinning = false;
+                spinBtn.disabled = false;
+                spinBtn.innerHTML = '<i class="fas fa-redo"></i><span>再玩一次</span>';
+                
+                // 播放音效
+                playSound('success');
+                
+                showNotification(`今天吃：${selectedFood}！`, 'success');
+            }, 3500);
+        }
+
+        // 清空历史记录
+        function clearHistory() {
+            if (history.length === 0) {
+                showNotification('暂无历史记录', 'info');
+                return;
+            }
+            
+            if (confirm('确定要清空历史记录吗？')) {
+                history = [];
+                saveToLocalStorage('history');
+                renderHistory();
+                showNotification('已清空历史记录', 'success');
+            }
+        }
+
+        // 分享菜单
+        function exportMenu() {
+            if (foods.length === 0) {
+                showNotification('没有菜品可分享', 'error');
+                return;
+            }
+            
+            const menuText = `🍽️ 我的美食菜单 🍽️\n\n` +
+                           `${foods.map((food, i) => `${i + 1}. ${food}`).join('\n')}\n\n` +
+                           `使用"今天吃什么"转盘，让美食选择不再困难！`;
+            
+            // 复制到剪贴板
+            navigator.clipboard.writeText(menuText)
+                .then(() => {
+                    showNotification('菜单已复制到剪贴板，快去分享吧！', 'success');
+                })
+                .catch(() => {
+                    // 如果不支持clipboard API，则显示文本
+                    prompt('复制以下内容分享给朋友：', menuText);
+                });
+        }
+
+        // 播放音效
+        function playSound(type) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'success') {
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                }
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                // 音效失败静默处理
+            }
+        }
+
+        // 更新UI状态
+        function updateUI() {
+            if (foods.length < 2) {
+                spinBtn.disabled = true;
+                spinBtn.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>没有菜了</span>';
+            } else {
+                spinBtn.disabled = false;
+                spinBtn.innerHTML = isSpinning ? 
+                    '<i class="fas fa-spinner spinning"></i><span>旋转中</span>' : 
+                    (spinCount === 0 ? '<i class="fas fa-play"></i><span>开始</span>' : '<i class="fas fa-redo"></i><span>再玩一次</span>');
+            }
+        }
+
+        // 保存到localStorage
+        function saveToLocalStorage(type = 'all') {
+            if (type === 'foods' || type === 'all') {
+                localStorage.setItem('foodRoulette_foods', JSON.stringify(foods));
+            }
+            if (type === 'history' || type === 'all') {
+                localStorage.setItem('foodRoulette_history', JSON.stringify(history));
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            if (notification.classList.contains('error')) {
+                notification.classList.remove('error');
+                notification.classList.add('success');
+            }
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+                notification.classList.remove('success');
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 事件监听
+        addFoodBtn.addEventListener('click', addFood);
+        clearAllBtn.addEventListener('click', clearAllFoods);
+        spinBtn.addEventListener('click', spinRoulette);
+        resetBtn.addEventListener('click', resetToDefault);
+        exportBtn.addEventListener('click', exportMenu);
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        // 回车键添加菜品
+        foodInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addFood();
+        });
+
+        // 转盘动画结束后重置transform
+        rouletteWheel.addEventListener('transitionend', () => {
+            if (isSpinning) {
+                const currentRotation = parseFloat(rouletteWheel.style.transform.replace(/[^0-9.]/g, '') || 0);
+                const normalizedRotation = currentRotation % 360;
+                rouletteWheel.style.transition = 'none';
+                rouletteWheel.style.transform = `rotate(${normalizedRotation}deg)`;
+                setTimeout(() => {
+                    rouletteWheel.style.transition = 'transform 3.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                }, 50);
+            }
+        });
+
+        // 页面加载时初始化
+        window.addEventListener('load', init);
+        
+        // 页面关闭前保存
+        window.addEventListener('beforeunload', () => {
+            saveToLocalStorage();
+        });
+
+        // 触摸设备优化
+        if ('ontouchstart' in window) {
+            document.querySelectorAll('button').forEach(btn => {
+                btn.style.cursor = 'pointer';
+            });
+        }
+    </script>
+</body>
+</html>
