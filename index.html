@@ -717,10 +717,7 @@
                 <i class="fas fa-redo"></i>
                 重置菜品
             </button>
-            <button class="control-btn export-btn" id="exportBtn">
-                <i class="fas fa-share-alt"></i>
-                分享菜单
-            </button>
+            
         </div>
     </div>
 
@@ -1027,27 +1024,7 @@
             }
         }
 
-        // 分享菜单
-        function exportMenu() {
-            if (foods.length === 0) {
-                showNotification('没有菜品可分享', 'error');
-                return;
-            }
-            
-            const menuText = `🍽️ 我的美食菜单 🍽️\n\n` +
-                           `${foods.map((food, i) => `${i + 1}. ${food}`).join('\n')}\n\n` +
-                           `使用"今天吃什么"转盘，让美食选择不再困难！`;
-            
-            // 复制到剪贴板
-            navigator.clipboard.writeText(menuText)
-                .then(() => {
-                    showNotification('菜单已复制到剪贴板，快去分享吧！', 'success');
-                })
-                .catch(() => {
-                    // 如果不支持clipboard API，则显示文本
-                    prompt('复制以下内容分享给朋友：', menuText);
-                });
-        }
+
 
         // 播放音效
         function playSound(type) {
@@ -1123,7 +1100,7 @@
         clearAllBtn.addEventListener('click', clearAllFoods);
         spinBtn.addEventListener('click', spinRoulette);
         resetBtn.addEventListener('click', resetToDefault);
-        exportBtn.addEventListener('click', exportMenu);
+        
         clearHistoryBtn.addEventListener('click', clearHistory);
 
         // 回车键添加菜品
